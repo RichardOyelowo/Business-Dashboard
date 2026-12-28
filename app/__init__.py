@@ -33,6 +33,20 @@ def create_app():
     def inject_user():
         return {"current_user": getattr(g, "user", None)}
 
+    # Static files are cached for hours by browsers and the CDN. A hash of the
+    # stylesheets in the query string makes a changed file a new URL.
+    import hashlib
+    from pathlib import Path
+
+    digest = hashlib.sha1()
+    for name in ("tokens.css", "styles.css"):
+        digest.update(Path(app.static_folder, name).read_bytes())
+    app.config["ASSET_VERSION"] = digest.hexdigest()[:12]
+
+    @app.context_processor
+    def inject_asset_version():
+        return {"asset_version": app.config["ASSET_VERSION"]}
+
     @app.after_request
     def security_headers(response):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")

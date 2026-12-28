@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-12-28
+
+### Fixed
+
+- Stylesheet links carry a hash of the files' contents, so a deploy that changes `tokens.css` or `styles.css` is never paired with a cached old copy from the browser or the CDN.
+
 ## [1.2.0] - 2026-12-28
 
 ### Changed

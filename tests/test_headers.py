@@ -10,3 +10,9 @@ def test_unknown_page_renders_the_error_template(client):
     response = client.get("/no-such-page")
     assert response.status_code == 404
     assert "There is no page at that address." in response.get_data(as_text=True)
+
+
+def test_stylesheets_are_linked_with_a_content_hash(client):
+    html = client.get("/").get_data(as_text=True)
+    assert "/static/styles.css?v=" in html
+    assert "/static/tokens.css?v=" in html
