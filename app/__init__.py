@@ -1,5 +1,5 @@
 import os
-from flask import Flask, g, session
+from flask import Flask, g, render_template, session
 from app.extensions import db, migrate, mail
 from app.auth import register_auth
 from app.routes import register_routes
@@ -32,5 +32,26 @@ def create_app():
     @app.context_processor
     def inject_user():
         return {"current_user": getattr(g, "user", None)}
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if env == "production":
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
+        return response
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("error.html", code=404, message="There is no page at that address."), 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        db.session.rollback()
+        return render_template("error.html", code=500, message="Something went wrong on our side. Try again in a moment."), 500
 
     return app

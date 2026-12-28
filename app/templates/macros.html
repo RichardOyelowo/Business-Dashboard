@@ -1,14 +1,29 @@
 {% macro render_field(field) %}
-    <div class="mb-3">
-        {{ field.label(class="form-label") }}
-        {% set base_class = "form-select" if field.type == "SelectField" else "form-control" %}
-        {{ field(class=base_class + (" is-invalid" if field.errors else "")) }}
+    <div class="field">
+        {{ field.label }}
+        {{ field(class=("is-invalid" if field.errors else ""), **kwargs) }}
         {% if field.errors %}
-            <div class="invalid-feedback">
-                {% for error in field.errors %}
-                    {{ error }}
-                {% endfor %}
-            </div>
+            <p class="field-error">
+                {% for error in field.errors %}{{ error }}{% if not loop.last %} {% endif %}{% endfor %}
+            </p>
         {% endif %}
     </div>
+{% endmacro %}
+
+{% macro money(value) %}${{ "{:,.2f}".format(value or 0) }}{% endmacro %}
+
+{% macro pager(pagination, endpoint) %}
+    <nav class="pager" aria-label="Pages">
+        {% if pagination.has_prev %}
+            <a href="{{ url_for(endpoint, page=pagination.prev_num) }}">Previous</a>
+        {% else %}
+            <span></span>
+        {% endif %}
+        <span class="muted">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+        {% if pagination.has_next %}
+            <a href="{{ url_for(endpoint, page=pagination.next_num) }}">Next</a>
+        {% else %}
+            <span></span>
+        {% endif %}
+    </nav>
 {% endmacro %}

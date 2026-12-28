@@ -86,9 +86,14 @@ app/
   services/imports.py  parsing and validation for uploads
   forms/             WTForms with ownership-aware validators
   models/            User, Customer, Order
-  templates/, static/
+  templates/         Jinja pages; macros.html holds the field, money, and pager macros
+  static/            tokens.css (every colour, font, size, space) and styles.css
 tests/
 ```
+
+## Frontend
+
+Server-rendered Jinja with two stylesheets and no framework. `tokens.css` holds every colour, font, size, and space as a custom property, with a dark block that redefines the same names; `styles.css` uses the names and never a raw value. Pages are divided by hairlines rather than boxes. Headings are Newsreader, text is Schibsted Grotesk, both from Google Fonts. The dashboard's revenue and new-customer charts are Chart.js 4, pinned; order status is a plain list with proportional bars. Every response carries `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`, and production adds `Strict-Transport-Security`.
 
 ## Limitations
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.2.0] - 2026-12-28
+
+### Changed
+
+- The frontend is rebuilt without Bootstrap. Two stylesheets: `tokens.css` with every colour, font, size, and space, and a dark theme that redefines the same names, and `styles.css` for the components. Serif headings, hairline rules instead of cards, tabular figures, a status dot instead of a pill. Chart.js is pinned to 4.4.7 and reads its colours from the tokens.
+- The dashboard shows order status as a ruled list with proportional bars, and the headline figures as one ruled row.
+- The home page describes what the application does and how imports attach orders to customers. The sample figures it used to show are gone.
+- Dates are ISO (2026-12-28). Money has thousands separators.
+- The customer list no longer prints "None" for a customer without a company.
+
+### Added
+
+- Security headers on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security` in production. Two tests cover them.
+- 404 and 500 pages in the site's layout. The 500 handler rolls back the session first.
+
+### Removed
+
+- `templates/index.html`, an older dashboard that no route rendered.
+
 ## [1.1.0] - 2026-12-28
 
 ### Fixed

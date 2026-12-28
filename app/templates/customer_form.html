@@ -1,31 +1,29 @@
-{% from "macros.html" import render_field %}
 {% extends "layout.html" %}
+{% from "macros.html" import render_field %}
 
-{% block title %} | {{ "Edit Customer" if edit_form else "Add Customer" }}{% endblock %}
+{% block title %} | {{ "Edit customer" if edit_form else "Add customer" }}{% endblock %}
 
 {% block content %}
-<div class="form-page">
-    <div class="page-header">
-        <div class="page-title">
-            <h1>{{ "Edit Customer" if edit_form else "Add Customer" }}</h1>
-            <p>Customer records are used to group orders and calculate customer-level revenue.</p>
+<div class="form-narrow">
+    <div class="page-head">
+        <div>
+            <h1>{{ "Edit customer" if edit_form else "Add customer" }}</h1>
+            <p>Orders are grouped and totalled by customer.</p>
         </div>
     </div>
 
-    <div class="panel">
-        <form action="{{ url_for('customers.customer_edit', id=customer_id) if edit_form else url_for('customers.customer_new') }}" method="post">
-            {{ form.hidden_tag() }}
-
-            {{ render_field(form.name) }}
-            {{ render_field(form.email) }}
-            {{ render_field(form.phone) }}
-            {{ render_field(form.company) }}
-
-            <div class="page-actions mt-4">
-                {{ form.submit(class="btn btn-primary") }}
-                <a href="{{ url_for('customers.customers') }}" class="btn btn-outline-secondary">Cancel</a>
-            </div>
-        </form>
-    </div>
+    <form action="{{ url_for('customers.customer_edit', id=customer_id) if edit_form else url_for('customers.customer_new') }}" method="post">
+        {{ form.hidden_tag() }}
+        {{ render_field(form.name, autocomplete="name") }}
+        {{ render_field(form.email, autocomplete="email", inputmode="email") }}
+        <div class="field-row">
+            {{ render_field(form.phone, autocomplete="tel", inputmode="tel") }}
+            {{ render_field(form.company, autocomplete="organization") }}
+        </div>
+        <div class="form-foot">
+            {{ form.submit(class="button") }}
+            <a href="{{ url_for('customers.customers') }}">Cancel</a>
+        </div>
+    </form>
 </div>
 {% endblock %}

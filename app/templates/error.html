@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+
+{% block title %} | {{ code }}{% endblock %}
+
+{% block content %}
+<div class="auth-aside" style="padding-top: var(--space-6)">
+    <h1>{{ code }}</h1>
+    <p>{{ message }}</p>
+    <div class="form-foot">
+        <a class="button" href="{{ url_for('index.dashboard') if current_user else url_for('index.index') }}">{{ "Back to the dashboard" if current_user else "Back to the home page" }}</a>
+    </div>
+</div>
+{% endblock %}

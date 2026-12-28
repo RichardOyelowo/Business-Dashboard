@@ -1,88 +1,62 @@
 {% extends "layout.html" %}
+{% from "macros.html" import money, pager %}
 
 {% block title %} | Orders{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="page-title">
+<div class="page-head">
+    <div>
         <h1>Orders</h1>
-        <p>Track products, status, and revenue for each customer order.</p>
+        <p>{{ pagination.total }} on record. Total is quantity times unit price.</p>
     </div>
-    <div class="page-actions">
-        <a href="{{ url_for('orders.order_new') }}" class="btn btn-primary">Add Order</a>
-        <a href="{{ url_for('imports.import_home') }}" class="btn btn-outline-primary">Import Orders</a>
+    <div class="actions">
+        <a href="{{ url_for('orders.order_new') }}" class="button">Add order</a>
+        <a href="{{ url_for('imports.import_home') }}" class="button-quiet">Import</a>
     </div>
 </div>
 
-<div class="panel">
-    <div class="panel-header">
-        <div>
-            <h2>Order Records</h2>
-            <p>{{ pagination.total }} total orders</p>
-        </div>
-        <a href="{{ url_for('customers.customers') }}" class="btn btn-sm btn-outline-secondary">View Customers</a>
-    </div>
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th class="num">Qty</th>
+                <th class="num">Unit price</th>
+                <th class="num">Total</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
                 <tr>
-                    <th>Order No</th>
-                    <th>Customer</th>
-                    <th>Product</th>
-                    <th>Quantity</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                    <th>Actions</th>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.customer.name }}</td>
+                    <td>{{ order.product }}</td>
+                    <td class="num">{{ order.quantity }}</td>
+                    <td class="num">{{ money(order.price) }}</td>
+                    <td class="num">{{ money(order.total_amount) }}</td>
+                    <td><span class="status status-{{ order.status }}">{{ order.status }}</span></td>
+                    <td class="num">{{ order.created.strftime("%Y-%m-%d") }}</td>
+                    <td>
+                        <div class="row-actions">
+                            <a href="{{ url_for('orders.order_edit', id=order.id) }}">Edit</a>
+                            <form action="{{ url_for('orders.order_delete', id=order.id) }}" method="post"
+                                  onsubmit="return confirm('Delete order {{ order.order_number|e }}?');">
+                                <button type="submit" class="button-text danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                {% for order in orders %}
-                    <tr>
-                        <td><strong>{{ order.order_number|string|title }}</strong></td>
-                        <td>{{ order.customer.name }}</td>
-                        <td>{{ order.product }}</td>
-                        <td>{{ order.quantity }}</td>
-                        <td>${{ "%.2f"|format(order.price) }}</td>
-                        <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
-                        <td>{{ order.created.strftime("%m-%d-%Y") }}</td>
-                        <td>
-                            <div class="table-actions">
-                                <a href="{{ url_for('orders.order_edit', id=order.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-                                <form action="{{ url_for('orders.order_delete', id=order.id) }}" method="POST"
-                                    onsubmit="return confirm('Delete order {{ order.order_number|string|title }}?');">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="8">
-                            <div class="empty-state">
-                                No orders yet. Add one manually or import an order file.
-                            </div>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+            {% else %}
+                <tr><td colspan="9" class="empty">No orders yet. Add one, or import an order file.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 
-<div class="pagination-bar">
-    {% if pagination.has_prev %}
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('orders.orders', page=pagination.prev_num) }}">Previous</a>
-    {% else %}
-        <span></span>
-    {% endif %}
-
-    <span class="text-muted">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
-
-    {% if pagination.has_next %}
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('orders.orders', page=pagination.next_num) }}">Next</a>
-    {% else %}
-        <span></span>
-    {% endif %}
-</div>
+{{ pager(pagination, 'orders.orders') }}
 {% endblock %}

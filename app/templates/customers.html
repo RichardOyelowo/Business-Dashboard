@@ -1,84 +1,56 @@
 {% extends "layout.html" %}
+{% from "macros.html" import pager %}
 
 {% block title %} | Customers{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="page-title">
+<div class="page-head">
+    <div>
         <h1>Customers</h1>
-        <p>Manage the people and companies attached to your orders.</p>
+        <p>{{ pagination.total }} on record. Orders attach to a customer, so a customer with orders cannot be deleted.</p>
     </div>
-    <div class="page-actions">
-        <a href="{{ url_for('customers.customer_new') }}" class="btn btn-primary">Add Customer</a>
-        <a href="{{ url_for('imports.import_home') }}" class="btn btn-outline-primary">Import Customers</a>
+    <div class="actions">
+        <a href="{{ url_for('customers.customer_new') }}" class="button">Add customer</a>
+        <a href="{{ url_for('imports.import_home') }}" class="button-quiet">Import</a>
     </div>
 </div>
 
-<div class="panel">
-    <div class="panel-header">
-        <div>
-            <h2>Customer Records</h2>
-            <p>{{ pagination.total }} total customers</p>
-        </div>
-        <a href="{{ url_for('orders.orders') }}" class="btn btn-sm btn-outline-secondary">View Orders</a>
-    </div>
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Company</th>
+                <th>Added</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
                 <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Company</th>
-                    <th>Created</th>
-                    <th>Actions</th>
+                    <td>{{ customer.name }}</td>
+                    <td>{{ customer.email }}</td>
+                    <td>{{ customer.phone or "" }}</td>
+                    <td>{{ customer.company or "" }}</td>
+                    <td class="num">{{ customer.created_at.strftime("%Y-%m-%d") }}</td>
+                    <td>
+                        <div class="row-actions">
+                            <a href="{{ url_for('customers.customer_edit', id=customer.id) }}">Edit</a>
+                            <form action="{{ url_for('customers.customer_delete', id=customer.id) }}" method="post"
+                                  onsubmit="return confirm('Delete {{ customer.name|e }}?');">
+                                <button type="submit" class="button-text danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                {% for customer in customers %}
-                    <tr>
-                        <td><strong>{{ customer.name|string|title }}</strong></td>
-                        <td>{{ customer.email }}</td>
-                        <td>{{ customer.phone or "N/A" }}</td>
-                        <td>{{ customer.company|string|title or "N/A" }}</td>
-                        <td>{{ customer.created_at.strftime("%m-%d-%Y") }}</td>
-                        <td>
-                            <div class="table-actions">
-                                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('customers.customer_edit', id=customer.id) }}">Edit</a>
-                                <form action="{{ url_for('customers.customer_delete', id=customer.id) }}" method="post"
-                                    onsubmit="return confirm('Delete {{ customer.name }}?');">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6">
-                            <div class="empty-state">
-                                No customers yet. Add one manually or import a customer file.
-                            </div>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+            {% else %}
+                <tr><td colspan="6" class="empty">No customers yet. Add one, or import a customer file.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 
-<div class="pagination-bar">
-    {% if pagination.has_prev %}
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('customers.customers', page=pagination.prev_num) }}">Previous</a>
-    {% else %}
-        <span></span>
-    {% endif %}
-
-    <span class="text-muted">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
-
-    {% if pagination.has_next %}
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('customers.customers', page=pagination.next_num) }}">Next</a>
-    {% else %}
-        <span></span>
-    {% endif %}
-</div>
+{{ pager(pagination, 'customers.customers') }}
 {% endblock %}

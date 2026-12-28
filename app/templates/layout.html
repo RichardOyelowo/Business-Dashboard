@@ -1,96 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-        <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon/favicon-16x16.png') }}">
-        <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon/favicon-32x32.png') }}">
-        <link rel="icon" type="image/png" sizes="96x96" href="{{ url_for('static', filename='favicon/favicon-96x96.png') }}">
-        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon/favicon.ico') }}">
-        <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicon/apple-touch-icon.png') }}">
-        <link rel="manifest" href="{{ url_for('static', filename='favicon/site.webmanifest') }}">
-        <meta name="theme-color" content="#111827">
-        <title>Business Dashboard{% block title %}{% endblock %}</title>
-    </head>
-    <body>
-        <header class="topbar">
-            <nav class="navbar navbar-expand-lg">
-                <div class="container-fluid page-shell">
-                    <a class="brand" href="{{ url_for('index.dashboard') if current_user else url_for('index.index') }}">
-                        <img src="{{ url_for('static', filename='logo.svg') }}" alt="Business Dashboard" height="34">
-                        <span>Business Dashboard</span>
-                    </a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="navbarNav">
-                        {% if current_user %}
-                            <ul class="navbar-nav app-nav">
-                                <li class="nav-item"><a class="nav-link" href="{{ url_for('index.dashboard') }}">Dashboard</a></li>
-                                <li class="nav-item"><a class="nav-link" href="{{ url_for('customers.customers') }}">Customers</a></li>
-                                <li class="nav-item"><a class="nav-link" href="{{ url_for('orders.orders') }}">Orders</a></li>
-                                <li class="nav-item"><a class="nav-link" href="{{ url_for('imports.import_home') }}">Import</a></li>
-                            </ul>
-                            <div class="navbar-actions">
-                                <button id="theme_button" class="icon-button" type="button" aria-label="Toggle theme">
-                                    <span class="theme-icon"></span>
-                                </button>
-                                <form action="{{ url_for('auth.logout') }}" method="post">
-                                    <button type="submit" class="btn btn-outline-secondary">Logout</button>
-                                </form>
-                            </div>
-                        {% else %}
-                            <div class="navbar-actions ms-auto">
-                                <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
-                                <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Get Started</a>
-                                <button id="theme_button" class="icon-button" type="button" aria-label="Toggle theme">
-                                    <span class="theme-icon"></span>
-                                </button>
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </nav>
-        </header>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard{% block title %}{% endblock %}</title>
+    <script>
+        (function () {
+            var theme = localStorage.getItem("theme");
+            if (theme === "dark" || theme === "light") {
+                document.documentElement.setAttribute("data-theme", theme);
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Schibsted+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon/favicon-32x32.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon/favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicon/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='favicon/site.webmanifest') }}">
+    <meta name="theme-color" content="#f5f3ee">
+    {% block head %}{% endblock %}
+</head>
+<body>
+{% set ep = request.endpoint or "" %}
+<header class="header">
+    <div class="wrap header-inner">
+        <a class="wordmark" href="{{ url_for('index.dashboard') if current_user else url_for('index.index') }}">
+            Business Dashboard
+        </a>
 
-        <main class="page-shell main-content">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    <div class="flash-stack">
-                        {% for category, message in messages %}
-                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                                {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            {% endwith %}
+        {% if current_user %}
+        <button class="button-quiet menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Main">
+            <a href="{{ url_for('index.dashboard') }}"{% if ep == 'index.dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+            <a href="{{ url_for('customers.customers') }}"{% if ep.startswith('customers.') %} aria-current="page"{% endif %}>Customers</a>
+            <a href="{{ url_for('orders.orders') }}"{% if ep.startswith('orders.') %} aria-current="page"{% endif %}>Orders</a>
+            <a href="{{ url_for('imports.import_home') }}"{% if ep.startswith('imports.') %} aria-current="page"{% endif %}>Import</a>
+        </nav>
+        {% endif %}
 
-            {% block content %}{% endblock %}
-        </main>
+        <div class="header-actions">
+            <button class="button-text theme-toggle" type="button" data-theme-toggle>
+                <span class="when-light">Dark</span><span class="when-dark">Light</span>
+            </button>
+            {% if current_user %}
+                <form action="{{ url_for('auth.logout') }}" method="post">
+                    <button type="submit" class="button-text">Log out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Log in</a>
+                <a class="button" href="{{ url_for('auth.signup') }}">Create account</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
 
-        <footer class="site-footer">
-            <div class="page-shell footer-inner">
-                <span>Business Dashboard</span>
-                <span>Customer, order, and revenue management for small teams.</span>
+<main class="wrap main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="notices" role="status">
+                {% for category, message in messages %}
+                    <p class="notice notice-{{ category }}">{{ message }}</p>
+                {% endfor %}
             </div>
-        </footer>
+        {% endif %}
+    {% endwith %}
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-        <script>
-            const themeToggle = document.getElementById("theme_button");
-            const currentTheme = localStorage.getItem("theme") || "light";
-            document.documentElement.setAttribute("data-theme", currentTheme);
+    {% block content %}{% endblock %}
+</main>
 
-            themeToggle?.addEventListener("click", () => {
-                const theme = document.documentElement.getAttribute("data-theme");
-                const newTheme = theme === "dark" ? "light" : "dark";
-                document.documentElement.setAttribute("data-theme", newTheme);
-                localStorage.setItem("theme", newTheme);
+<footer class="footer">
+    <div class="wrap footer-inner">
+        <span>Business Dashboard</span>
+        <span>Customers, orders, and revenue for one small team at a time.</span>
+    </div>
+</footer>
+
+<script>
+    (function () {
+        var root = document.documentElement;
+        var toggle = document.querySelector("[data-theme-toggle]");
+        var menu = document.querySelector("[data-menu]");
+        var nav = document.getElementById("site-nav");
+
+        toggle.addEventListener("click", function () {
+            var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            localStorage.setItem("theme", next);
+        });
+
+        if (menu && nav) {
+            menu.addEventListener("click", function () {
+                var open = nav.classList.toggle("is-open");
+                menu.setAttribute("aria-expanded", open ? "true" : "false");
             });
-        </script>
-    </body>
+        }
+    })();
+</script>
+</body>
 </html>
