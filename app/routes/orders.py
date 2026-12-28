@@ -3,6 +3,7 @@ from app.auth import login_required
 from app.models import Customer, Order
 from app.forms import OrderCreate, OrderEdit
 from app.extensions import db
+from sqlalchemy.exc import IntegrityError
 
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/orders")
@@ -41,7 +42,14 @@ def order_new():
         )
 
         db.session.add(order)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # order_number is unique across the whole table while the form only
+            # checks this user's orders, so another user's number lands here.
+            db.session.rollback()
+            form.order_number.errors.append("Order number is not available. Please use a different one.")
+            return render_template("order_form.html", form=form, edit_form=False)
 
         flash('Order added successfully!', 'success')
         return redirect(url_for("index.dashboard"))
@@ -59,7 +67,12 @@ def order_edit(id):
 
     if form.validate_on_submit():
         form.populate_obj(order)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            form.order_number.errors.append("Order number is not available. Please use a different one.")
+            return render_template("order_form.html", form=form, edit_form=True, order_id=id)
 
         flash('Order updated successfully!', 'success')
         return redirect(url_for('orders.orders'))
